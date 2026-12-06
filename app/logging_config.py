@@ -6,6 +6,7 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import Request
+from fastapi.exceptions import RequestValidationError
 from loguru import logger
 
 from app.config import settings
@@ -110,13 +111,21 @@ async def log_error(
         }
     except Exception:
         context = {"context_error": "Unable to extract request context"}
+    logged_exception = exc
+    if isinstance(exc, RequestValidationError):
+        # str(exc) и traceback иначе повторяют raw input, в том числе пароль.
+        safe_errors = [
+            {key: error[key] for key in ("loc", "msg", "type")}
+            for error in exc.errors()
+        ]
+        logged_exception = RequestValidationError(safe_errors).with_traceback(exc.__traceback__)
     logger.bind(
         **context,
         request_id=request_id,
         status_code=status_code,
         error_type=type(exc).__name__,
-        error_message=str(exc),
-    ).opt(exception=exc).error("Request error")
+        error_message=str(logged_exception),
+    ).opt(exception=logged_exception).error("Request error")
 
 
 setup_logging()

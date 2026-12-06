@@ -118,5 +118,66 @@ Get-Content .\app.log -Tail 3 | ForEach-Object {
 }
 ```
 
-Скриншоты этого этапа ожидаются: `02-boom.png`, `02-echo-masked.png`,
-`02-log-traceback.png` в `docs/screenshots/`.
+![Задание 2: единый ответ на неожиданную ошибку, HTTP 500](docs/screenshots/02-boom.png)
+
+![Задание 2: реальная запись app.log с замаскированным паролем](docs/screenshots/02-echo-masked.png)
+
+![Задание 2: traceback неожиданного исключения из app.log](docs/screenshots/02-log-traceback.png)
+
+## Задание 3. Валидация данных и RequestValidationError
+
+Добавлена модель `UserCreate` и маршрут `POST /users/register`.
+Проверяются следующие ограничения:
+
+| Поле | Ограничение |
+| --- | --- |
+| `username` | Строка длиной от 3 до 50 символов |
+| `age` | Целое число строго больше 18 |
+| `email` | Корректный адрес электронной почты (`EmailStr`) |
+| `password` | Строка длиной от 8 до 16 символов |
+| `phone` | Необязательная строка или `null`, по умолчанию `Unknown` |
+
+Для `EmailStr` через `uv add "pydantic[email]"` добавлен email-validator.
+При успехе возвращаются только `username` и `email`. Пароль в ответ не включается.
+Это учебная проверка данных: сохранение пользователей в базу в задании не предусмотрено.
+
+Обработчик `RequestValidationError` возвращает HTTP 422 и `ErrorResponse`:
+`error_type="ValidationError"`, `message="Request validation failed"`,
+список `details` с полями `field`, `message` и `type` для каждой ошибки.
+Путь поля включает источник данных, например `body.age`.
+
+Ошибки валидации логируются вместе с замаскированным телом запроса.
+Из журналируемого представления исключения удалены исходные значения `input`
+и `ctx`: иначе `str(exc)` и traceback могли бы раскрыть пароль повторно.
+В ответ клиенту исходные значения тоже не включаются.
+
+Пример корректного запроса для этого этапа:
+
+```json
+{
+  "username": "alice",
+  "age": 25,
+  "email": "alice@example.com",
+  "password": "securepwd",
+  "phone": "+79991234567"
+}
+```
+
+Пример некорректного запроса:
+
+```json
+{
+  "username": "a",
+  "age": 17,
+  "email": "not-email",
+  "password": "short"
+}
+```
+
+Проверены успешная регистрация, отсутствие и `null` для телефона, четыре
+одновременные ошибки, граничные длины username/password, возраст 18 и 19,
+пропуск обязательного поля, неверная структура тела и повреждённый JSON.
+Подтверждена запись ошибок в файл без исходных паролей в сообщениях и traceback.
+
+Скриншоты этого этапа ожидаются: `docs/screenshots/03-register-ok.png`
+и `docs/screenshots/03-validation-errors.png`.
