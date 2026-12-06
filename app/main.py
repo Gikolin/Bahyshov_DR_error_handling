@@ -12,8 +12,9 @@ from app.handlers import (
     validation_exception_handler,
 )
 from app.routers import test_router, users_router
+from app.schemas import validation_error_response
 
-app = FastAPI(title=settings.app_name)
+app = FastAPI(title=settings.app_name, responses={422: validation_error_response()})
 app.add_exception_handler(CustomExceptionA, custom_exception_a_handler)
 app.add_exception_handler(CustomExceptionB, custom_exception_b_handler)
 app.add_exception_handler(Exception, global_exception_handler)

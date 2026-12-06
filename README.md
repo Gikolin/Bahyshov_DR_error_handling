@@ -179,5 +179,51 @@ Get-Content .\app.log -Tail 3 | ForEach-Object {
 пропуск обязательного поля, неверная структура тела и повреждённый JSON.
 Подтверждена запись ошибок в файл без исходных паролей в сообщениях и traceback.
 
-Скриншоты этого этапа ожидаются: `docs/screenshots/03-register-ok.png`
-и `docs/screenshots/03-validation-errors.png`.
+![Задание 3: успешная регистрация, HTTP 200](docs/screenshots/03-register-ok.png)
+
+![Задание 3: четыре ошибки полей в формате ErrorResponse, HTTP 422](docs/screenshots/03-validation-errors.png)
+
+## Задание 4. Problem Details для HTTP 422
+
+Ответ обработчика валидации переведён на формат
+[Problem Details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457.html).
+Используется `Content-Type: application/problem+json` и поля `type`, `title`,
+`status`, `detail`, `instance`. Расширение `errors` содержит массив элементов
+`ValidationErrorDetail`: `field`, `message`, `code`.
+
+HTTP-код и значение `status` равны 422. `instance` содержит URL неуспешного
+запроса, а `type` использует учебный URI из методических указаний.
+Другие ошибки приложения по-прежнему возвращают `ErrorResponse`.
+Ответ этапа 3 сохранён в истории Git и на скриншоте выше.
+
+В OpenAPI описаны media type, полная схема и пример ответа 422 для
+`POST /users/register`. Общее описание 422 подключено и к остальным маршрутам,
+чтобы ошибки параметров тоже соответствовали документации.
+Вложенная схема ошибок встроена без неразрешимых локальных `$ref`.
+
+Пример фрагмента ответа:
+
+```json
+{
+  "type": "https://example.com/problems/validation-error",
+  "title": "Validation Error",
+  "status": 422,
+  "detail": "The request body failed validation.",
+  "instance": "http://127.0.0.1:8000/users/register",
+  "errors": [
+    {
+      "field": "body.age",
+      "message": "Input should be greater than 18",
+      "code": "greater_than"
+    }
+  ]
+}
+```
+
+Скриншоты этапа ожидаются: `docs/screenshots/04-problem-details.png`
+и `docs/screenshots/04-openapi-422.png`.
+
+Проверены четыре одновременные ошибки регистрации, валидация path/query,
+HTTP-код и Content-Type, прежние ответы 409/404/500 и успешная регистрация.
+Схема OpenAPI содержит пример, полную вложенную структуру ошибок и только
+`application/problem+json` для 422; все ссылки `$ref` разрешаются.
