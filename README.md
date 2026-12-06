@@ -220,10 +220,22 @@ HTTP-код и значение `status` равны 422. `instance` содерж
 }
 ```
 
-Скриншоты этапа ожидаются: `docs/screenshots/04-problem-details.png`
-и `docs/screenshots/04-openapi-422.png`.
+![Задание 4: Problem Details и application/problem+json](docs/screenshots/04-problem-details.png)
+
+![Задание 4: описание и пример HTTP 422 в Swagger UI](docs/screenshots/04-openapi-422.png)
 
 Проверены четыре одновременные ошибки регистрации, валидация path/query,
 HTTP-код и Content-Type, прежние ответы 409/404/500 и успешная регистрация.
 Схема OpenAPI содержит пример, полную вложенную структуру ошибок и только
 `application/problem+json` для 422; все ссылки `$ref` разрешаются.
+
+## Задание 5. Самостоятельная работа
+
+### 5.1. Middleware X-Request-ID
+
+ASGI-middleware генерирует новый UUID для каждого HTTP-запроса, сохраняет его
+в `request.state.request_id` и добавляет в ответ заголовок `X-Request-ID`.
+Внешний заголовок не подменяет сгенерированный идентификатор.
+Тот же UUID используется в контексте Loguru. Для неожиданной ошибки 500
+обработчик явно добавляет сохранённый ID, поскольку ответ формируется
+внешним `ServerErrorMiddleware`.

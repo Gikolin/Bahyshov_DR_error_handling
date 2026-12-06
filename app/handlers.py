@@ -37,6 +37,8 @@ async def global_exception_handler(request: Request, exc: Exception):
     await log_error(request, exc, 500)
     return JSONResponse(
         status_code=500,
+        # ServerErrorMiddleware формирует 500 снаружи пользовательского middleware.
+        headers={"X-Request-ID": request.state.request_id},
         content=ErrorResponse(
             status_code=500,
             error_type="InternalServerError",
