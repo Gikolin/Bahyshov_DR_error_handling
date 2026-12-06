@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class ErrorResponse(BaseModel):
@@ -75,8 +75,17 @@ class UserCreate(BaseModel):
                 "username": "alice",
                 "age": 25,
                 "email": "alice@example.com",
-                "password": "securepwd",
+                "password": "Secure1!",
                 "phone": "+79991234567",
             }
         }
     )
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        if not any(char.isdigit() for char in value):
+            raise ValueError("Password must contain at least one digit")
+        if not any(not char.isalnum() and not char.isspace() for char in value):
+            raise ValueError("Password must contain at least one special character")
+        return value
