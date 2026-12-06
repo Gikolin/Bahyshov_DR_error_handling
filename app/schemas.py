@@ -1,1 +1,12 @@
-"""Модели запросов и ответов (задания 1, 3, 4)."""
+"""Модели запросов и ответов."""
+
+from typing import Any
+
+from pydantic import BaseModel
+
+
+class ErrorResponse(BaseModel):
+    status_code: int
+    error_type: str
+    message: str
+    details: Any | None = None
