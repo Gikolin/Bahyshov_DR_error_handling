@@ -1,0 +1,24 @@
+# Python and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Local settings and logs
+.env
+*.log
+*.log.*
+
+# Tools and temporary files
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+tmp/
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
