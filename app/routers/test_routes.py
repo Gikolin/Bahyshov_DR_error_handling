@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, HTTPException, Path
 
 from app.exceptions import CustomExceptionA, CustomExceptionB
 from app.schemas import ErrorResponse
@@ -27,6 +27,17 @@ async def trigger_b(item_id: int):
 @router.get("/boom", responses={500: {"model": ErrorResponse}})
 async def boom():
     raise RuntimeError("Unexpected internal error")
+
+
+@router.get(
+    "/http/{status_code}",
+    status_code=400,
+    responses={code: {"model": ErrorResponse} for code in (400, 401, 403, 404, 429)},
+)
+async def trigger_http(status_code: int = Path(..., ge=400, le=599)):
+    """Вызывает стандартное HTTPException с указанным кодом ошибки."""
+    headers = {"WWW-Authenticate": "Bearer"} if status_code == 401 else None
+    raise HTTPException(status_code, detail=f"HTTP error {status_code}", headers=headers)
 
 
 @router.post("/echo", responses={409: {"model": ErrorResponse}})
