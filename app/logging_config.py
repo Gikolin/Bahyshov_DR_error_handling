@@ -50,7 +50,7 @@ def setup_logging() -> None:
     )
     logger.add(
         settings.log_file,
-        rotation="1 day",
+        rotation=["10 MB", "1 day"],
         retention="7 days",
         compression="gz",
         serialize=True,
